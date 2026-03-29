@@ -1,29 +1,49 @@
-// API Keys - Will be set from UI
+// API Keys - Will be set from UI or localStorage
 let OPENAI_API_KEY = '';
 let COHERE_API_KEY = '';
 let STABILITY_API_KEY = '';
 
-function requireKey(key, name) {
-    if (!key || key.includes('your-')) {
+function saveKeysToStorage() {
+    localStorage.setItem('pear_openai_key', OPENAI_API_KEY);
+    localStorage.setItem('pear_cohere_key', COHERE_API_KEY);
+    localStorage.setItem('pear_stability_key', STABILITY_API_KEY);
+}
+
+function loadKeysFromStorage() {
+    OPENAI_API_KEY = localStorage.getItem('pear_openai_key') || '';
+    COHERE_API_KEY = localStorage.getItem('pear_cohere_key') || '';
+    STABILITY_API_KEY = localStorage.getItem('pear_stability_key') || '';
+    document.getElementById('openai-key').value = OPENAI_API_KEY;
+    document.getElementById('cohere-key').value = COHERE_API_KEY;
+    document.getElementById('stability-key').value = STABILITY_API_KEY;
+}
+
+function validateKey(key, name) {
+    if (!key || key.trim().length === 0) {
         alert(`Please enter ${name} in the API Keys section and click Save Keys.`);
-        throw new Error(`${name} not configured`);
+        return false;
     }
+    return true;
 }
 
 document.getElementById('save-keys').addEventListener('click', () => {
-    OPENAI_API_KEY = document.getElementById('openai-key').value;
-    COHERE_API_KEY = document.getElementById('cohere-key').value;
-    STABILITY_API_KEY = document.getElementById('stability-key').value;
+    OPENAI_API_KEY = document.getElementById('openai-key').value.trim();
+    COHERE_API_KEY = document.getElementById('cohere-key').value.trim();
+    STABILITY_API_KEY = document.getElementById('stability-key').value.trim();
+    saveKeysToStorage();
     alert('Keys saved! You can now use the app.');
 });
+
+loadKeysFromStorage();
 
 document.getElementById('enhance-btn').addEventListener('click', enhancePrompt);
 document.getElementById('approve-btn').addEventListener('click', generateImageFromText);
 document.getElementById('analyze-btn').addEventListener('click', analyzeImage);
 
 async function enhancePrompt() {
-    requireKey(OPENAI_API_KEY, 'OpenAI API Key');
-    requireKey(COHERE_API_KEY, 'Cohere API Key');
+    const api = document.getElementById('text-api-select').value;
+    if (api === 'openai' && !validateKey(OPENAI_API_KEY, 'OpenAI API Key')) return;
+    if (api === 'cohere' && !validateKey(COHERE_API_KEY, 'Cohere API Key')) return;
 
     const text = document.getElementById('text-input').value;
     if (!text) return alert('Please enter text.');
@@ -86,11 +106,12 @@ async function enhancePrompt() {
 }
 
 async function generateImageFromText() {
-    requireKey(OPENAI_API_KEY, 'OpenAI API Key');
-    requireKey(STABILITY_API_KEY, 'Stability AI API Key');
+    const api = document.getElementById('image-api-select').value;
+    if (api === 'openai' && !validateKey(OPENAI_API_KEY, 'OpenAI API Key')) return;
+    if (api === 'stability' && !validateKey(STABILITY_API_KEY, 'Stability AI API Key')) return;
 
     const prompt = document.getElementById('enhanced-content').textContent;
-    const api = document.getElementById('image-api-select').value;
+    if (!prompt) return alert('No enhanced prompt available. Please enhance text first.');
 
     document.getElementById('approve-btn').disabled = true;
     document.getElementById('approve-btn').textContent = 'Generating...';
@@ -149,8 +170,9 @@ async function generateImageFromText() {
 }
 
 async function analyzeImage() {
-    requireKey(OPENAI_API_KEY, 'OpenAI API Key');
-    requireKey(STABILITY_API_KEY, 'Stability AI API Key');
+    const genApi = document.getElementById('image-api-select').value;
+    if (genApi === 'openai' && !validateKey(OPENAI_API_KEY, 'OpenAI API Key')) return;
+    if (genApi === 'stability' && !validateKey(STABILITY_API_KEY, 'Stability AI API Key')) return;
 
     const file = document.getElementById('image-upload').files[0];
     if (!file) return alert('Please upload an image.');
