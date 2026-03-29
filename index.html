@@ -15,8 +15,13 @@
     <main>
         <section id="text-workflow">
             <h2>Text Input Workflow</h2>
+            <select id="text-api-select">
+                <option value="openai">OpenAI GPT</option>
+                <option value="cohere">Cohere</option>
+            </select>
             <textarea id="text-input" placeholder="Enter your text prompt here..."></textarea>
             <button id="enhance-btn">Enhance Prompt</button>
+            <div id="loading-text" class="hidden">Enhancing prompt...</div>
             <div id="enhanced-text" class="hidden">
                 <p id="enhanced-content"></p>
                 <button id="approve-btn">Approve and Generate Image</button>
@@ -26,7 +31,12 @@
         <section id="image-workflow">
             <h2>Image Input Workflow</h2>
             <input type="file" id="image-upload" accept="image/*">
+            <select id="image-api-select">
+                <option value="openai">OpenAI DALL-E</option>
+                <option value="stability">Stability AI</option>
+            </select>
             <button id="analyze-btn">Analyze and Generate Variations</button>
+            <div id="loading-image" class="hidden">Analyzing and generating...</div>
         </section>
 
         <section id="results">

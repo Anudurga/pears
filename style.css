@@ -49,6 +49,12 @@ button:hover {
     display: none;
 }
 
+.loading {
+    text-align: center;
+    font-style: italic;
+    color: #666;
+}
+
 #image-results img {
     max-width: 200px;
     margin: 10px;
