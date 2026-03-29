@@ -13,6 +13,16 @@ header {
 main {
     max-width: 800px;
     margin: 0 auto;
+    padding: 20px;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 10px;
+    }
+    section {
+        padding: 15px;
+    }
 }
 
 section {
@@ -55,7 +65,15 @@ button:hover {
     color: #666;
 }
 
+#image-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 #image-results img {
     max-width: 200px;
-    margin: 10px;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
 }

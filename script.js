@@ -224,8 +224,6 @@ function toBase64(file) {
     });
 }
 
-function displayImage(url) {
-    const img = document.createElement('img');
-    img.src = url;
-    document.getElementById('image-results').appendChild(img);
-}
+document.getElementById('clear-results').addEventListener('click', () => {
+    document.getElementById('image-results').innerHTML = '';
+});
