@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pear Media - Image and Text Generation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Pear Media</h1>
+        <p>Enhance text and generate images with AI</p>
+    </header>
+
+    <main>
+        <section id="text-workflow">
+            <h2>Text Input Workflow</h2>
+            <textarea id="text-input" placeholder="Enter your text prompt here..."></textarea>
+            <button id="enhance-btn">Enhance Prompt</button>
+            <div id="enhanced-text" class="hidden">
+                <p id="enhanced-content"></p>
+                <button id="approve-btn">Approve and Generate Image</button>
+            </div>
+        </section>
+
+        <section id="image-workflow">
+            <h2>Image Input Workflow</h2>
+            <input type="file" id="image-upload" accept="image/*">
+            <button id="analyze-btn">Analyze and Generate Variations</button>
+        </section>
+
+        <section id="results">
+            <h2>Results</h2>
+            <div id="image-results"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
