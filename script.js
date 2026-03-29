@@ -48,8 +48,6 @@ async function enhancePrompt() {
     const text = document.getElementById('text-input').value;
     if (!text) return alert('Please enter text.');
 
-    const api = document.getElementById('text-api-select').value;
-
     document.getElementById('loading-text').classList.remove('hidden');
     document.getElementById('enhance-btn').disabled = true;
 
@@ -254,6 +252,17 @@ function toBase64(file) {
         reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.onerror = error => reject(error);
     });
+}
+
+function displayImage(url) {
+    if (!url) {
+        console.error('No image URL to display.');
+        return;
+    }
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Generated result';
+    document.getElementById('image-results').appendChild(img);
 }
 
 document.getElementById('clear-results').addEventListener('click', () => {
