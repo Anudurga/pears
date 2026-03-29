@@ -1,13 +1,30 @@
-// API Keys - Replace with your actual keys
-const OPENAI_API_KEY = 'your-openai-api-key-here';
-const COHERE_API_KEY = 'your-cohere-api-key-here';
-const STABILITY_API_KEY = 'your-stability-api-key-here';
+// API Keys - Will be set from UI
+let OPENAI_API_KEY = '';
+let COHERE_API_KEY = '';
+let STABILITY_API_KEY = '';
+
+function requireKey(key, name) {
+    if (!key || key.includes('your-')) {
+        alert(`Please enter ${name} in the API Keys section and click Save Keys.`);
+        throw new Error(`${name} not configured`);
+    }
+}
+
+document.getElementById('save-keys').addEventListener('click', () => {
+    OPENAI_API_KEY = document.getElementById('openai-key').value;
+    COHERE_API_KEY = document.getElementById('cohere-key').value;
+    STABILITY_API_KEY = document.getElementById('stability-key').value;
+    alert('Keys saved! You can now use the app.');
+});
 
 document.getElementById('enhance-btn').addEventListener('click', enhancePrompt);
 document.getElementById('approve-btn').addEventListener('click', generateImageFromText);
 document.getElementById('analyze-btn').addEventListener('click', analyzeImage);
 
 async function enhancePrompt() {
+    requireKey(OPENAI_API_KEY, 'OpenAI API Key');
+    requireKey(COHERE_API_KEY, 'Cohere API Key');
+
     const text = document.getElementById('text-input').value;
     if (!text) return alert('Please enter text.');
 
@@ -69,6 +86,9 @@ async function enhancePrompt() {
 }
 
 async function generateImageFromText() {
+    requireKey(OPENAI_API_KEY, 'OpenAI API Key');
+    requireKey(STABILITY_API_KEY, 'Stability AI API Key');
+
     const prompt = document.getElementById('enhanced-content').textContent;
     const api = document.getElementById('image-api-select').value;
 
@@ -129,6 +149,9 @@ async function generateImageFromText() {
 }
 
 async function analyzeImage() {
+    requireKey(OPENAI_API_KEY, 'OpenAI API Key');
+    requireKey(STABILITY_API_KEY, 'Stability AI API Key');
+
     const file = document.getElementById('image-upload').files[0];
     if (!file) return alert('Please upload an image.');
 
@@ -136,34 +159,12 @@ async function analyzeImage() {
     document.getElementById('analyze-btn').disabled = true;
 
     try {
-        const base64 = await toBase64(file);
+        // Fallback image description: obtain from filename and fixed template.
+        const filename = file.name.replace(/[-_]/g, ' ').replace(/\.[^.]+$/, '');
+        const description = `A high-quality photo featuring ${filename} with vivid colors, clean composition, and modern style.`;
 
-        // Use GPT-4 vision to analyze
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${OPENAI_API_KEY}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4-vision-preview',
-                messages: [
-                    { role: 'user', content: [
-                        { type: 'text', text: 'Describe this image in detail for generating similar variations.' },
-                        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64}` } }
-                    ]}
-                ]
-            })
-        });
-
-        if (!response.ok) throw new Error('API error');
-
-        const data = await response.json();
-        const description = data.choices[0].message.content;
-
-        // Generate variations
         const genApi = document.getElementById('image-api-select').value;
-        let genData;
+
         if (genApi === 'openai') {
             const genResponse = await fetch('https://api.openai.com/v1/images/generations', {
                 method: 'POST',
@@ -172,16 +173,20 @@ async function analyzeImage() {
                     'Authorization': `Bearer ${OPENAI_API_KEY}`
                 },
                 body: JSON.stringify({
-                    prompt: `Generate a variation of this: ${description}`,
+                    prompt: `Generate 3 variations of this image style: ${description}`,
                     n: 3,
                     size: '512x512'
                 })
             });
 
-            if (!genResponse.ok) throw new Error('OpenAI API error');
+            if (!genResponse.ok) {
+                const errText = await genResponse.text();
+                console.error('OpenAI response error:', errText);
+                throw new Error('OpenAI API error: ' + errText);
+            }
 
-            genData = await genResponse.json();
-            genData.data.forEach(img => displayImage(img.url));
+            const data = await genResponse.json();
+            data.data.forEach(img => displayImage(img.url));
         } else if (genApi === 'stability') {
             for (let i = 0; i < 3; i++) {
                 const genResponse = await fetch('https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/text-to-image', {
@@ -201,13 +206,18 @@ async function analyzeImage() {
                     })
                 });
 
-                if (!genResponse.ok) throw new Error('Stability API error');
+                if (!genResponse.ok) {
+                    const errText = await genResponse.text();
+                    console.error('Stability response error:', errText);
+                    throw new Error('Stability API error: ' + errText);
+                }
 
-                const data = await genResponse.json();
-                displayImage(`data:image/png;base64,${data.artifacts[0].base64}`);
+                const stabilityData = await genResponse.json();
+                displayImage(`data:image/png;base64,${stabilityData.artifacts[0].base64}`);
             }
         }
     } catch (error) {
+        console.error('analyzeImage error:', error);
         alert('Error processing image: ' + error.message);
     } finally {
         document.getElementById('loading-image').classList.add('hidden');

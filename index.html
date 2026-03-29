@@ -13,6 +13,17 @@
     </header>
 
     <main>
+        <section id="api-keys">
+            <h2>API Keys Configuration</h2>
+            <label for="openai-key">OpenAI API Key:</label>
+            <input type="password" id="openai-key" placeholder="sk-...">
+            <label for="cohere-key">Cohere API Key:</label>
+            <input type="password" id="cohere-key" placeholder="cohere-...">
+            <label for="stability-key">Stability AI API Key:</label>
+            <input type="password" id="stability-key" placeholder="your-stability-key">
+            <button id="save-keys">Save Keys</button>
+        </section>
+
         <section id="text-workflow">
             <h2>Text Input Workflow</h2>
             <select id="text-api-select">
